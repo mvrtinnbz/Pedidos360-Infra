@@ -1,0 +1,25 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-carrito
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: pedidos360_carrito
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  ms-carrito:
+    build: ./Pedidos360-MS-Carrito
+    container_name: ms-carrito
+    restart: always
+    depends_on: [mysql]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pedidos360_carrito
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_HOST}:9092
+    ports: ["8082:8082"]
+
+volumes:
+  mysql_data:

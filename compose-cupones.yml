@@ -1,0 +1,29 @@
+services:
+
+  mysql-cupones:
+    image: mysql:8.0
+    container_name: mysql-cupones
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: pedidos360_cupones
+    volumes:
+      - mysql_cupones_data:/var/lib/mysql
+
+  ms-cupones:
+    build: ./Pedidos360-MS-Cupones
+    container_name: ms-cupones
+    restart: always
+    depends_on:
+      - mysql-cupones
+    environment:
+      # El servidor usa hora UTC: asi la vigencia de los cupones se mide en hora de Chile
+      TZ: America/Santiago
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-cupones:3306/pedidos360_cupones?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin
+    ports:
+      - "8089:8089"
+
+volumes:
+  mysql_cupones_data:

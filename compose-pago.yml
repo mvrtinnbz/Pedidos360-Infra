@@ -1,0 +1,39 @@
+services:
+
+  mysql-pago:
+    image: mysql:8.0
+    container_name: mysql-pago
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: pedidos360_pago
+    volumes:
+      - mysql_pago_data:/var/lib/mysql
+
+  ms-pago:
+    build: ./Pedidos360-MS-Pago
+    container_name: ms-pago
+    restart: always
+    depends_on:
+      - mysql-pago
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-pago:3306/pedidos360_pago?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin
+      # RabbitMQ vive en la instancia de Orders (IP privada)
+      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST}
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: admin
+      SPRING_RABBITMQ_PASSWORD: admin
+      # De aqui se obtiene el monto real de la orden
+      ORDENES_API_URL: http://${ORDERS_HOST}:8084
+      # URL publica (API Gateway) a la que Webpay devuelve al cliente
+      WEBPAY_RETURN_URL: ${WEBPAY_RETURN_URL}
+      # A donde se redirige al cliente con el resultado del pago
+      FRONTEND_URL: ${FRONTEND_URL}
+      PAGOS_HASH_SECRETO: ${PAGOS_HASH_SECRETO}
+    ports:
+      - "8087:8087"
+
+volumes:
+  mysql_pago_data:

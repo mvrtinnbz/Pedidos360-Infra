@@ -1,0 +1,18 @@
+services:
+
+  frontend:
+    build: ./Pedidos360-Frontend
+    container_name: pedidos360-frontend
+    restart: always
+    environment:
+      LOGIN_HOST: ${LOGIN_HOST}
+      PRODUCTOS_HOST: ${PRODUCTOS_HOST}
+      CARRITO_HOST: ${CARRITO_HOST}
+      ORDERS_HOST: ${ORDERS_HOST}
+      NOTIFICACIONES_HOST: ${NOTIFICACIONES_HOST}
+      FACTURACION_HOST: ${FACTURACION_HOST}
+      PAGO_HOST: ${PAGO_HOST}
+      ANALYTICS_HOST: ${ANALYTICS_HOST}
+      CUPONES_HOST: ${CUPONES_HOST}
+    ports:
+      - "80:80"

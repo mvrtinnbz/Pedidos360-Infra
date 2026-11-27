@@ -1,0 +1,33 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-notificaciones
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: pedidos360_notificaciones
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  ms-notificaciones:
+    build: ./Pedidos360-MS-Notificaciones
+    container_name: ms-notificaciones
+    restart: always
+    depends_on: [mysql]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pedidos360_notificaciones
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST}
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: admin
+      SPRING_RABBITMQ_PASSWORD: admin
+      # Correo real con Gmail (las credenciales vienen del archivo .env de la instancia)
+      NOTIFICACIONES_MAIL_SIMULADO: "false"
+      NOTIFICACIONES_MAIL_REMITENTE: ${MAIL_USERNAME}
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD}
+    ports: ["8085:8085"]
+
+volumes:
+  mysql_data:
