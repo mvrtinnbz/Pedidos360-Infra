@@ -10,6 +10,9 @@ export AWS_DEFAULT_REGION=us-east-1
 declare -A PUERTO=( [productos]=8081 [carrito]=8082 [entrada]=8083 [orders]=8084 \
                     [notificaciones]=8085 [facturacion]=8086 [pago]=8087 [analytics]=8088 [cupones]=8089 )
 
+# Servicios que comparten instancia: nombre (tag Name) de la instancia donde corren
+declare -A INSTANCIA=( [facturacion]=notificaciones )
+
 ip_de() {
   aws ec2 describe-instances \
     --filters "Name=tag:Name,Values=$1" "Name=instance-state-name,Values=running" \
@@ -19,7 +22,7 @@ ip_de() {
 echo "== IPs publicas actuales =="
 declare -A IP
 for s in "${!PUERTO[@]}"; do
-  IP[$s]=$(ip_de "$s")
+  IP[$s]=$(ip_de "${INSTANCIA[$s]:-$s}")
   if [[ -z "${IP[$s]}" || "${IP[$s]}" == "None" ]]; then
     echo "ERROR: no encuentro la IP de '$s' (esta la instancia encendida?)"
     exit 1

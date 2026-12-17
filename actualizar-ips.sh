@@ -7,7 +7,7 @@ export AWS_PAGER=""
 export AWS_DEFAULT_REGION=us-east-1
 
 declare -A NOMBRE=( [8081]=productos [8082]=carrito [8083]=entrada [8084]=orders \
-                    [8085]=notificaciones [8086]=facturacion [8087]=pago [8088]=analytics [8089]=cupones )
+                    [8085]=notificaciones [8086]=notificaciones [8087]=pago [8088]=analytics [8089]=cupones )
 
 declare -A IP
 for p in "${!NOMBRE[@]}"; do
